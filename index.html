@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriAdaptive | Context-Aware Global &amp; Filipino Meal System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 1: MULTI-USER LOGIN / SIGN UP                                  -->
+  <!-- ===================================================================== -->
+  <section id="auth-screen" class="auth-wrapper">
+    <div class="auth-card animate-step">
+      <div class="auth-brand">
+        <span class="pill-badge">Multi-User Adaptive Nutrition</span>
+        <h1>NutriAdaptive</h1>
+        <p>
+          Global &amp; Filipino meal planning tailored to your real-time body state and budget:
+          <strong>Diet</strong>, <strong>Fitness</strong>, <strong>Lack of Sleep</strong>,
+          <strong>Cravings</strong>, and <strong>Foods That Make Me Feel Full</strong>.
+        </p>
+        <ul class="brand-points">
+          <li>✓ 240+ Filipino &amp; international dishes across $, $$, and $$$ budgets</li>
+          <li>✓ Unique meal plans generated per individual user</li>
+          <li>✓ Option-based height, weight, mood &amp; budget setup</li>
+        </ul>
+      </div>
+
+      <div class="auth-form-side">
+        <div class="auth-tabs">
+          <button type="button" id="tab-signup" class="auth-tab active" onclick="switchAuthMode('signup')">Create Account</button>
+          <button type="button" id="tab-login" class="auth-tab" onclick="switchAuthMode('login')">Log In</button>
+        </div>
+
+        <h2 id="auth-heading">Join NutriAdaptive</h2>
+        <p id="auth-subtext" class="muted-text">Create your personal account so your meal suggestions stay uniquely yours.</p>
+
+        <form id="auth-form" onsubmit="handleAuth(event)">
+          <div id="username-group" class="form-group">
+            <label for="auth-username">Username</label>
+            <input type="text" id="auth-username" placeholder="e.g. MarcoManila" />
+          </div>
+
+          <div class="form-group">
+            <label for="auth-email">Gmail Address</label>
+            <input type="email" id="auth-email" placeholder="you@gmail.com" required />
+          </div>
+
+          <div class="form-group">
+            <label for="auth-password">Password</label>
+            <input type="password" id="auth-password" placeholder="••••••••" required />
+          </div>
+
+          <p id="auth-error" class="error-box hidden"></p>
+
+          <button type="submit" id="auth-submit-btn" class="btn-primary full-width">
+            Start My Nutrition Profile →
+          </button>
+        </form>
+
+        <div id="quick-switch-area" class="quick-switch hidden">
+          <p class="tiny-label">Quick-switch registered users on this device:</p>
+          <div id="quick-switch-list" class="chip-row"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 2: AUTHENTICATED MAIN APP                                      -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden">
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="logo-group">
+          <div class="logo-mark">N</div>
+          <div>
+            <span class="logo-title">NutriAdaptive</span>
+            <span class="user-greeting">Tailored for <strong id="header-username">User</strong></span>
+          </div>
+        </div>
+
+        <nav class="nav-actions">
+          <button type="button" id="nav-planner" class="nav-btn active" onclick="switchMainTab('planner')">
+            Meal Planner
+          </button>
+          <button type="button" id="nav-dashboard" class="nav-btn" onclick="switchMainTab('dashboard')">
+            Dashboard &amp; DB (<span id="nav-log-count">0</span>)
+          </button>
+          <button type="button" class="btn-logout" onclick="logoutUser()">Log Out</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- TAB A: 4-STEP OPTION-BASED PLANNER                                  -->
+    <!-- =================================================================== -->
+    <main id="planner-view" class="container main-content">
+      <div class="stepper">
+        <button type="button" id="step-pill-1" class="step-pill active" onclick="goToStep(1)">1. Body, Mood &amp; Budget</button>
+        <button type="button" id="step-pill-2" class="step-pill" onclick="goToStep(2)">2. Current State (5 Options)</button>
+        <button type="button" id="step-pill-3" class="step-pill" onclick="goToStep(3)">3. Choose Pathway</button>
+        <button type="button" id="step-pill-4" class="step-pill" onclick="goToStep(4)">4. Your Adaptive Meals</button>
+      </div>
+
+      <!-- STEP 1: HEIGHT, WEIGHT, MOOD & BUDGET TIER OPTIONS -->
+      <section id="step-1" class="panel-card animate-step">
+        <span class="step-kicker">Step 1 • Quick Option Setup</span>
+        <h2>Select your body stats, mood, and meal budget</h2>
+        <p class="muted-text">
+          Tap the options below—no typing required. NutriAdaptive calibrates your calories, matches your spending tier ($, $$,$$$), and builds a unique meal lineup.
+        </p>
+
+        <div class="four-col-grid">
+          <div>
+            <h4 class="option-col-title">Height Range</h4>
+            <div id="height-options" class="option-stack"></div>
+          </div>
+          <div>
+            <h4 class="option-col-title">Weight Range</h4>
+            <div id="weight-options" class="option-stack"></div>
+          </div>
+          <div>
+            <h4 class="option-col-title">Current Mood / State</h4>
+            <div id="mood-options" class="option-stack"></div>
+          </div>
+          <div>
+            <h4 class="option-col-title">Spending Budget Tier</h4>
+            <div id="budget-options" class="option-stack"></div>
+          </div>
+        </div>
+
+        <div class="panel-footer right">
+          <button type="button" class="btn-primary" onclick="saveBiometricsAndNext()">
+            Continue to State Selection →
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 2: 5 PHYSIOLOGICAL STATES + CRAVINGS SUB-SELECTOR -->
+      <section id="step-2" class="panel-card animate-step hidden">
+        <span class="step-kicker">Step 2 • Immediate Body State</span>
+        <h2>What does your body need right now?</h2>
+        <p class="muted-text">Choose one of the five core physiological options below.</p>
+
+        <div id="condition-grid" class="condition-grid"></div>
+
+        <div id="craving-box" class="craving-subpanel hidden">
+          <span class="step-kicker">Craving Matcher</span>
+          <h4>What kind of craving are you having right now?</h4>
+          <p class="muted-text small">We will transition directly to healthy Filipino &amp; global meals that satisfy this exact craving within your budget.</p>
+          <div id="craving-options" class="craving-grid"></div>
+        </div>
+
+        <div class="panel-footer space-between">
+          <button type="button" class="btn-link" onclick="goToStep(1)">← Back to Body &amp; Budget</button>
+          <button type="button" class="btn-primary" onclick="goToStep(3)">
+            Next: Choose Pathway →
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 3: OPTION-BASED PATHWAY SELECTION -->
+      <section id="step-3" class="panel-card animate-step hidden">
+        <span class="step-kicker">Step 3 • Personalized Action Hub</span>
+        <h2>Choose how you want your meals</h2>
+        <p id="profile-summary-banner" class="summary-banner"></p>
+
+        <div class="two-col-grid">
+          <div class="pathway-box highlighted">
+            <div>
+              <span class="pathway-tag">Automated Multi-Day Generator</span>
+              <h3>Suggest Meal Plan</h3>
+              <p class="muted-text small">
+                Pick your duration and target goal using quick options below to generate a unique multi-day meal schedule tailored to your body and budget.
+              </p>
+
+              <div class="sub-option-group">
+                <label class="tiny-label">Select Duration (Days)</label>
+                <div id="days-options" class="pill-grid-4"></div>
+              </div>
+
+              <div class="sub-option-group">
+                <label class="tiny-label">Select Target Goal</label>
+                <div id="goal-options" class="pill-grid-2"></div>
+              </div>
+            </div>
+
+            <button type="button" class="btn-primary full-width" onclick="openWorkspace('suggest')">
+              Generate My Multi-Day Plan →
+            </button>
+          </div>
+
+          <div class="pathway-box">
+            <div>
+              <span class="pathway-tag neutral">Curated Ranked Catalog</span>
+              <h3>View Meal List</h3>
+              <p class="muted-text small">
+                Browse Filipino &amp; global dishes filtered by your budget tier ($, $$,$$$), body profile, and selected condition—complete with macros and health rationales.
+              </p>
+            </div>
+
+            <button type="button" class="btn-outline full-width" onclick="openWorkspace('list')">
+              Browse My Personalized Meal List →
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <button type="button" class="btn-link" onclick="goToStep(2)">← Back to State Selection</button>
+        </div>
+      </section>
+
+      <!-- STEP 4: WORKSPACE (SUGGESTED PLAN / VIEW MEAL LIST + SIDE-BY-SIDE RATIONALE) -->
+      <section id="step-4" class="workspace-grid animate-step hidden">
+        <div class="workspace-left">
+          <div class="workspace-header">
+            <div>
+              <span id="workspace-kicker" class="step-kicker">Personalized Results</span>
+              <h2 id="workspace-title">Your Adaptive Meal Plan</h2>
+            </div>
+            <div class="workspace-controls">
+              <button type="button" id="toggle-pathway-btn" class="btn-outline small-btn" onclick="toggleWorkspacePathway()">
+                Switch to View Meal List
+              </button>
+              <button type="button" id="save-plan-btn" class="btn-primary small-btn" onclick="saveCurrentPlan()">
+                Save Plan to DB
+              </button>
+            </div>
+          </div>
+
+          <div id="workspace-list-container"></div>
+        </div>
+
+        <!-- Sticky Side Panel -->
+        <aside class="workspace-right">
+          <div class="rationale-card">
+            <div class="rationale-top">
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <span id="detail-badge" class="pill-badge soft">Breakfast • 5 mins</span>
+                <span id="detail-budget" class="budget-pill">$ • ~₱85</span> </div> <button type="button" class="btn-primary small-btn" onclick="logSelectedMeal()"> + Log Meal </button> </div>              <h3 id="detail-title">Meal Name</h3> <p id="detail-origin" class="muted-text small" style="margin-top:2px;">Origin: Philippines</p>              <div class="macro-grid"> <div class="macro-box"> <span class="macro-label">Calories</span> <strong id="detail-cal">0</strong> <span class="macro-unit">kcal</span> </div> <div class="macro-box"> <span class="macro-label">Protein</span> <strong id="detail-pro">0g</strong> <span class="macro-unit">repair</span> </div> <div class="macro-box"> <span class="macro-label">Carbs</span> <strong id="detail-carb">0g</strong> <span class="macro-unit">energy</span> </div> <div class="macro-box"> <span class="macro-label">Fats</span> <strong id="detail-fat">0g</strong> <span class="macro-unit">balance</span> </div> </div>              <div class="why-box"> <h4>Why This Meal Helps You Right Now</h4> <p id="detail-rationale"></p> </div>              <div class="detail-section"> <span class="tiny-label">Key Functional Nutrients</span> <div id="detail-nutrients" class="chip-row"></div> </div>              <div class="detail-section"> <span class="tiny-label">Core Ingredients</span> <p id="detail-ingredients" class="muted-text small"></p> </div> </div> </aside> </section> </main>      <!-- =================================================================== --> <!-- TAB B: USER PERSONAL DASHBOARD & DATABASE TRACKER                   --> <!-- =================================================================== --> <main id="dashboard-view" class="container main-content hidden animate-step"> <div class="stats-grid"> <div class="stat-card"> <span class="tiny-label">Active User Account</span> <h3 id="dash-username">User</h3> <p id="dash-email" class="muted-text small">user@gmail.com</p> </div> <div class="stat-card"> <span class="tiny-label">Logged Calories Today</span> <h3 id="dash-calories">0 / 2000 kcal</h3> <div class="progress-track"> <div id="dash-cal-bar" class="progress-fill" style="width: 0\%"></div> </div> </div> <div class="stat-card"> <span class="tiny-label">Logged Protein &amp; Spend</span> <h3 id="dash-protein">0g Protein</h3> <p id="dash-meal-count" class="muted-text small">0 meals logged</p> </div> <div class="stat-card"> <span class="tiny-label">Saved Plans &amp; Budget Tier</span> <h3 id="dash-plan-count">0 Plans Stored</h3> <p id="dash-biometrics" class="muted-text small">Budget: $$</p>
+        </div>
+      </div>
+
+      <div class="two-col-grid mt-24">
+        <div class="panel-card">
+          <h3>Daily Meal Log History</h3>
+          <p class="muted-text small mb-16">Meals you logged are saved to your personal database record.</p>
+          <div id="dash-logs-list" class="record-list"></div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Saved Multi-Day Meal Plans</h3>
+          <p class="muted-text small mb-16">Your generated multi-day schedules stored in your account.</p>
+          <div id="dash-plans-list" class="record-list"></div>
+        </div>
+      </div>
+
+      <div class="panel-card mt-24">
+        <div class="workspace-header">
+          <div>
+            <h3>Live User Database Record (Isolated Per User)</h3>
+            <p class="muted-text small">
+              Live database view showing isolated profiles, budget preferences, logs, and schedules for every user.
+            </p>
+          </div>
+          <button type="button" class="btn-outline small-btn" onclick="switchMainTab('planner')">
+            ← Back to Planner
+          </button>
+        </div>
+        <pre id="db-json-viewer" class="json-viewer"></pre>
+      </div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
